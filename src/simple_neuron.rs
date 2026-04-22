@@ -1,6 +1,5 @@
 use crate::attributes::{Dataset, Params};
 
-const EULER: f64 = 2.718;
 pub fn main_calculation(dataset: &Dataset, params: &Params) -> Params {
     println!("{:?}", dataset);
     println!("{:?}", params);
@@ -8,15 +7,15 @@ pub fn main_calculation(dataset: &Dataset, params: &Params) -> Params {
      * x = input
      * w = weight
      * b = bias
-     * e = euler/EULER
+     * e = euler/EULER 2.718***
      * t = threshold
      * n = learning rate
      */
-
+    let euler = std::f64::consts::E;
     let mut weight = params.weight;
     let mut bias = params.bias;
 
-    let mut res = process(&dataset.input, weight, bias, EULER);
+    let mut res = process(&dataset.input, weight, bias, euler);
     // check the result with threshold
     let mut action = check_action(res, params.threshold);
     println!(
@@ -25,7 +24,7 @@ pub fn main_calculation(dataset: &Dataset, params: &Params) -> Params {
     );
 
     //check actual with prediction if not match change weight and bias
-    if action != dataset.actual_action{
+    if action != dataset.actual_action {
         println!("\nAction Wrong, Adjust value Weight and Bias!\n");
     }
     let mut i = 1;
@@ -48,7 +47,7 @@ pub fn main_calculation(dataset: &Dataset, params: &Params) -> Params {
         weight = new_weight;
         bias = new_bias;
 
-        res = process(&dataset.input, weight, bias, EULER);
+        res = process(&dataset.input, weight, bias, euler);
         // check the result with threshold
         action = check_action(res, params.threshold);
         i += 1;
@@ -65,7 +64,6 @@ pub fn main_calculation(dataset: &Dataset, params: &Params) -> Params {
             "epoch {} weight {}, bias {} | Actual {} Prediction {}",
             i, weight, bias, dataset.actual_action, action
         );
-
     }
 
     Params::init(params.learning_rate, params.threshold, weight, bias)
@@ -80,7 +78,7 @@ fn summation(x: &f64, w: f64, b: f64) -> f64 {
 }
 fn activation(sum: f64, euler: f64) -> f64 {
     //σ(z)=1 / 1 + e^−z
-    let z = sum * (-1.0);
+    let z = -sum;
     let e = euler.powf(z);
 
     1.0 / (1.0 + e)
@@ -96,9 +94,7 @@ fn fixing_weight(predic: f64, target: &f64, w_old: f64, n: &f64, input: f64) -> 
     let error = predic - target;
     // W(new) = W(old) - (η⋅Error⋅x)
     let change = n * error * input;
-    let update = w_old - change;
-
-    update
+    w_old - change
 }
 
 fn fixing_bias(predic: f64, target: &f64, b_old: f64, n: &f64, input: f64) -> f64 {
@@ -106,7 +102,5 @@ fn fixing_bias(predic: f64, target: &f64, b_old: f64, n: &f64, input: f64) -> f6
     let error = predic - target;
     // b(new) = b(old) - (η⋅Error)
     let change = n * error * input;
-    let update = b_old - change;
-
-    update
+    b_old - change
 }
